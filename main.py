@@ -107,3 +107,11 @@ db1 = np.sum(dz1, axis=0)
 
 # gradient decent
 learning_rate = .01
+
+w3 = w3 - learning_rate * dw3
+w2 = w2 - learning_rate * dw2
+w1 = w1 - learning_rate * dw1
+
+b3 = b3 - learning_rate * db3
+b2 = b2 - learning_rate * db2
+b1 = b1 - learning_rate * db1
