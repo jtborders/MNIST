@@ -44,5 +44,49 @@ a2 = np.maximum(0, z2)
 # no ReLU on output layer b/c logits need to be preserved for softmax
 z3 = a2 @ w3 + b3
 
+# softmax function
+def softmax (x):
+    softmaxxed = np.zeros(x.shape)
+
+    for row, out in enumerate(x):
+        expsum = 0
+        for logit in out:
+            expsum += np.exp(logit - np.max(out))
+
+        for item, logit in enumerate(out):
+            softmaxxed[row][item] = np.exp(logit - np.max(out)) / expsum
+
+    return softmaxxed
+
+# softmax outputs
+probablilties = softmax(z3)
+
+# calculate loss
+def loss(x, y):
+    losses = np.zeros(x.shape[0])
+
+    for row, out in enumerate(x):
+        losses[row] = -np.log(out[y[row]])
+
+    return losses
+
+losses = loss(probablilties)
+ave_loss = losses.mean()
+
+# convert the labels to one hot
+def convert_to_one_hot (x, y):
+    one_hot = np.zeros(x.shape)
+
+    for i, target in enumerate(y):
+        blank = np.zeros(x.shape[1])
+        blank[target] = 1
+        one_hot[i] = blank
+
+    return one_hot
+
+one_hot_labels = convert_to_one_hot(x_train, y_train)
+
+
+
 
 
