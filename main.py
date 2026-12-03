@@ -70,23 +70,40 @@ def loss(x, y):
 
     return losses
 
-losses = loss(probablilties)
+losses = loss(probablilties, y_train)
 ave_loss = losses.mean()
 
 # convert the labels to one hot
-def convert_to_one_hot (x, y):
-    one_hot = np.zeros(x.shape)
+def convert_to_one_hot (y):
+    one_hot = np.zeros((len(y), 10))
 
     for i, target in enumerate(y):
-        blank = np.zeros(x.shape[1])
+        blank = np.zeros(10)
         blank[target] = 1
         one_hot[i] = blank
 
     return one_hot
 
-one_hot_labels = convert_to_one_hot(x_train, y_train)
+one_hot_labels = convert_to_one_hot(y_train)
 
+# calculate loss gradients over z
+def relu_deriv(x):
+    out = np.where(x > 0, 1, 0)
+    return out 
 
+dz3 = (probablilties - one_hot_labels) / x_train.shape[0]
+dz2 = (dz3 @ np.transpose(w3)) * relu_deriv(z2)
+dz1 = (dz2 @ np.transpose(w2)) * relu_deriv(z1)
 
+# calculate weight gradients
+dw3 = np.transpose(a2) @ dz3
+dw2 = np.transpose(a1) @ dz2
+dw1 = np.transpose(x_train) @ dz1
 
+# calculate bias gradients
+db3 = np.sum(dz3, axis=0)
+db2 = np.sum(dz2, axis=0)
+db1 = np.sum(dz1, axis=0)
 
+# gradient decent
+learning_rate = .01
