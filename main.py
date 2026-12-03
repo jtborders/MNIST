@@ -12,26 +12,37 @@ from torchvision.datasets import MNIST
 train_data = MNIST(root = "./data", train = True, download= True, transform=transforms.ToTensor())
 test_data = MNIST(root = "./data", train = False, download= True, transform=transforms.ToTensor())
 
-# format plot
-fig, axes = plt.subplots(2, 5, figsize=(8,8))
+# transform training tensor into 2 numpy arrays
+# x is the inputs (images) and y the o desired output (labels)
+x_train = train_data.data.numpy()
+y_train = train_data.targets.numpy()
 
-# create list of random ints
-indicies = []
-for i in range(10):
-    indicies.append(random.randint(0, len(train_data)))
+# flatten images into (784,) array and normalize
+x_train = x_train.reshape(60000, 784)
+x_train = x_train.astype(np.float32) / 255
 
-for i, ax in enumerate(axes.flat):
+# set up random generation of weights for each layer
+rng = np.random.default_rng(42)
 
-    # random item in train_data
-    image, label = train_data[indicies[i]]
+w1 = rng.normal(loc=0, scale=np.sqrt(2/784), size=(784, 128))
+w2 = rng.normal(loc=0, scale=np.sqrt(2/128), size=(128, 64))
+w3 = rng.normal(loc=0, scale=np.sqrt(2/64), size=(64, 10))
 
-    # info about item
-    item_info = {"label": label, "maxval": image.max().item(), "meanval": image.mean().item()}
+# initialization of biases
+b1 = np.zeros((128,))
+b2 = np.zeros((64,))
+b3 = np.zeros((10,))
 
-    # add subplots to plot
-    ax.imshow(image.squeeze(), cmap="gray")
-    ax.set_title(item_info["label"])
+# forward pass 
+# z is the result of the weights * inputs + biases. and a is the z after a ReLU tranformation
+z1 = x_train @ w1 + b1
+a1 = np.maximum(0, z1)
 
-plt.tight_layout()
-plt.show()
+z2 = a1 @ w2 + b2
+a2 = np.maximum(0, z2)
+
+# no ReLU on output layer b/c logits need to be preserved for softmax
+z3 = a2 @ w3 + b3
+
+
 
