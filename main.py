@@ -74,7 +74,7 @@ def relu_deriv(x):
         return out 
 
 # initialize batch size and number of epochs and learning rate
-batch_size = 100
+batch_size = 60
 epochs = 10
 learning_rate = .01
 ave_epoch_losses = []
